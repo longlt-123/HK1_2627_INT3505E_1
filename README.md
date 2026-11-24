@@ -18,6 +18,9 @@
 
  [Tuần 06 - Authentication và Authorization](./lec/lec06/)
 
- [Tuần 07 - Nguyên lý triển khai
-Backend Service](./lec/lec07/)
+ [Tuần 07 - Nguyên lý triển khai Backend Service](./lec/lec07/)
+
+ [Tuần 08 - API Testing và Quality Assurance](./lec/lec08/)
+
+ [Tuần 09 - API Versioning và Lifecycle Management](./lec/lec09/)
   
