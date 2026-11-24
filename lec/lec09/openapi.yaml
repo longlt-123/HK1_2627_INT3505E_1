@@ -1,10 +1,69 @@
 openapi: 3.0.3
 info:
-  title: Lec 09 Users API
+  title: Lec 09 Users and Orders API
   version: '2.0'
 servers:
   - url: http://127.0.0.1:5000
 paths:
+  /orders:
+    post:
+      summary: Tạo đơn hàng qua gateway blue-green
+      description: Cohort beta/internal và tài khoản acct_42/acct_99 luôn dùng v2. Các tài khoản khác được chia nhóm theo tỷ lệ V2_PERCENT (mặc định 5).
+      parameters:
+        - in: header
+          name: X-Cohort
+          schema:
+            type: string
+          example: beta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  default: ''
+            example: {account_id: acct_1}
+      responses:
+        '200':
+          description: Handler v1 xử lý đơn
+          headers:
+            X-Order-Handler:
+              required: true
+              schema: {type: string, enum: [v1]}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '201':
+          description: Handler v2 xử lý đơn
+          headers:
+            X-Order-Handler:
+              required: true
+              schema: {type: string, enum: [v2]}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Order'
+                  - type: object
+                    required: [status]
+                    properties:
+                      status: {type: string, enum: [created]}
+        '400':
+          description: JSON sai cú pháp, body không phải object hoặc account_id sai kiểu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Kiểu nội dung không phải JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /users/{user_id}:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -181,6 +240,12 @@ components:
         type: string
       example: '</api/v2/users>; rel="successor-version"'
   schemas:
+    Order:
+      type: object
+      required: [order_id, account_id]
+      properties:
+        order_id: {type: string, format: uuid}
+        account_id: {type: string}
     ApiVersion:
       type: string
       enum: ['1', '2', '2024-06-20']

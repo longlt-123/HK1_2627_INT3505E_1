@@ -6,8 +6,12 @@ from flask import Flask, jsonify, request
 from blueprints.user_data import get_user
 from blueprints.v1 import bp as v1_bp
 from blueprints.v2 import bp as v2_bp
+from gateway import dispatch
 
 app = Flask(__name__)
+app.config['V2_PERCENT'] = int(os.getenv('V2_PERCENT', '5'))
+if not 0 <= app.config['V2_PERCENT'] <= 100:
+    raise ValueError('V2_PERCENT must be between 0 and 100')
 sunset_date = os.getenv('V1_SUNSET_DATE', '2026-12-31')
 app.config['V1_SUNSET_DATE'] = date.fromisoformat(sunset_date) if sunset_date else None
 app.register_blueprint(v1_bp, url_prefix='/api/v1')
@@ -44,6 +48,21 @@ def get_versioned_user(version, user_id):
     if version == '1':
         return {'id': user_id, 'full_name': f"{user['first_name']} {user['last_name']}"}
     return user
+
+
+@app.post('/orders')
+def create_order():
+    if not request.is_json:
+        return jsonify(error='Expected application/json'), 415
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error='Expected a JSON object'), 400
+    if not isinstance(body.get('account_id', ''), str):
+        return jsonify(error='account_id must be a string'), 400
+
+    version, order = dispatch(body)
+    status = 201 if version == 'v2' else 200
+    return jsonify(order), status, {'X-Order-Handler': version}
 
 
 if __name__ == '__main__':
