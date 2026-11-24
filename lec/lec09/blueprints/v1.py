@@ -1,19 +1,21 @@
+from datetime import datetime, time, timezone
+
 from flask import Blueprint, current_app, jsonify
-from werkzeug.http import http_date
+from sunset import deprecate_at
 from .user_data import get_user
 
 bp = Blueprint('v1', __name__)
 
 
-@bp.after_request
-def add_sunset_header(response):
+def v1_deadline():
     sunset_date = current_app.config['V1_SUNSET_DATE']
-    if sunset_date:
-        response.headers['Sunset'] = http_date(sunset_date)
-    return response
+    if sunset_date is None:
+        return None
+    return datetime.combine(sunset_date, time(23, 59, 59), tzinfo=timezone.utc)
 
 
 @bp.route('/users/<int:user_id>', methods=['GET'])
+@deprecate_at(v1_deadline, replacement='/api/v2/users')
 def get_user_endpoint(user_id):
     user = get_user(user_id)
     if not user:

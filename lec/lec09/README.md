@@ -43,3 +43,25 @@ Truyền header `X-API-Version-Served: 2`
 Truyền header không hợp lệ `X-API-Version-Served: 999`
 
 ![Chạy test](/lec/lec09/images/lab2(3).png)
+
+# Lab 3 – Sunset middleware với decorator `@deprecate_at`
+
+Route `GET /api/v1/users/{id}` dùng decorator trong [sunset.py](./sunset.py). Mốc mặc định là **31/12/2026 lúc 23:59:59 UTC**. Mỗi lần gọi route đã lên lịch ngừng đều ghi warning `deprecated_call` kèm đường dẫn và địa chỉ IP của client.
+
+**Trước hạn.** 
+
+![Chạy test](/lec/lec09/images/lab3(2).png)
+
+**Sau hạn.** Đặt ngày đã qua rồi chạy lại ứng dụng.
+
+   ```powershell
+   $env:V1_SUNSET_DATE = '2020-01-01'
+   .\.venv\Scripts\python.exe .\lec\lec09\app.py
+   ```
+
+![Chạy test](/lec/lec09/images/lab3(1).png)
+
+**Kiểm tra log.** Trong cửa sổ chạy Flask, mỗi request ở trên có một dòng warning chứa `deprecated_call /api/v1/users/1 127.0.0.1`.
+
+![Chạy test](/lec/lec09/images/lab3(3).png)
+

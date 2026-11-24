@@ -55,6 +55,10 @@ paths:
           headers:
             Sunset:
               $ref: '#/components/headers/Sunset'
+            Deprecation:
+              $ref: '#/components/headers/Deprecation'
+            Link:
+              $ref: '#/components/headers/SuccessorLink'
           content:
             application/json:
               schema:
@@ -64,10 +68,37 @@ paths:
           headers:
             Sunset:
               $ref: '#/components/headers/Sunset'
+            Deprecation:
+              $ref: '#/components/headers/Deprecation'
+            Link:
+              $ref: '#/components/headers/SuccessorLink'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '410':
+          description: API v1 đã ngừng phục vụ
+          headers:
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+            Deprecation:
+              $ref: '#/components/headers/Deprecation'
+            Link:
+              $ref: '#/components/headers/SuccessorLink'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error, sunset, use_instead]
+                properties:
+                  error:
+                    type: string
+                    enum: [gone]
+                  sunset:
+                    type: string
+                  use_instead:
+                    type: string
+                    example: /api/v2/users
   /api/v2/users/{user_id}:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -138,7 +169,17 @@ components:
       description: Thời điểm dự kiến ngừng phục vụ v1, được gửi khi đã cấu hình lịch.
       schema:
         type: string
-      example: 'Thu, 31 Dec 2026 00:00:00 GMT'
+      example: 'Thu, 31 Dec 2026 23:59:59 GMT'
+    Deprecation:
+      description: Thông báo v1 đang được ngừng hỗ trợ theo lịch của bài.
+      schema:
+        type: string
+        enum: ['true']
+    SuccessorLink:
+      description: Liên kết đến phiên bản kế tiếp.
+      schema:
+        type: string
+      example: '</api/v2/users>; rel="successor-version"'
   schemas:
     ApiVersion:
       type: string
