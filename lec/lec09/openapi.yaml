@@ -5,6 +5,44 @@ info:
 servers:
   - url: http://127.0.0.1:5000
 paths:
+  /users/{user_id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      summary: Chọn phiên bản qua header X-API-Version
+      parameters:
+        - in: header
+          name: X-API-Version
+          schema:
+            $ref: '#/components/schemas/ApiVersion'
+          description: Mặc định là 2 khi không gửi header.
+      responses:
+        '200':
+          description: Dữ liệu theo phiên bản đã chọn hoặc thông báo khi không tìm thấy ID.
+          headers:
+            X-API-Version-Served:
+              schema:
+                $ref: '#/components/schemas/ApiVersion'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required: [id, full_name]
+                    properties:
+                      id:
+                        type: integer
+                      full_name:
+                        type: string
+                  - $ref: '#/components/schemas/UserV2'
+                  - $ref: '#/components/schemas/Error'
+        '400':
+          description: Phiên bản không được hỗ trợ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example: {error: unsupported version}
   /api/v1/users/{user_id}:
     parameters:
       - $ref: '#/components/parameters/UserId'
@@ -102,6 +140,9 @@ components:
         type: string
       example: 'Thu, 31 Dec 2026 00:00:00 GMT'
   schemas:
+    ApiVersion:
+      type: string
+      enum: ['1', '2', '2024-06-20']
     UserV1:
       type: object
       required: [id, name, email]
