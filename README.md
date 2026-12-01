@@ -24,3 +24,4 @@
 
  [Tuần 09 - API Versioning và Lifecycle Management](./lec/lec09/)
   
+ [Tuần 10 - Service Operation - Security & Monitoring](./lec/lec10/)
