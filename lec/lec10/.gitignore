@@ -1,0 +1,10 @@
+.env
+tls/
+backups/
+dist/
+.venv/
+release.env
+previous.env
+.deploy.lock
+.env.*
+*.tmp

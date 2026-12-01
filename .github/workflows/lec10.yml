@@ -1,0 +1,92 @@
+name: Buoi 10 - Flask CI/CD
+on:
+  push:
+    branches: [main]
+    paths: ['lec/lec10/**', '.github/workflows/lec10.yml']
+  pull_request:
+    paths: ['lec/lec10/**', '.github/workflows/lec10.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lec/lec10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+      - name: Scan source for secrets
+        run: docker run --rm -v "$PWD:/src:ro" aquasec/trivy:0.69.3 fs --scanners secret --exit-code 1 /src
+      - name: Verify alert rule
+        run: docker run --rm -v "$PWD/monitoring:/check:ro" --entrypoint promtool prom/prometheus:v3.5.1 test rules /check/rules-test.yml
+      - name: Start staging and verify real PostgreSQL, Redis and TLS
+        run: |
+          bash scripts/setup.sh
+          docker compose up -d --build proxy
+          bash scripts/smoke.sh
+          bash scripts/proof.sh
+      - name: Verify rollback on a failed release
+        run: bash scripts/rollback-drill.sh
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: docker save lec10-api:local | gzip > "$RUNNER_TEMP/lec10-api.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: tested-api
+          path: ${{ runner.temp }}/lec10-api.tar.gz
+          retention-days: 1
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    outputs:
+      image: ${{ steps.image.outputs.ref }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: tested-api}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker load -i lec10-api.tar.gz
+          docker tag lec10-api:local "$repo:$GITHUB_SHA"
+          docker push "$repo:$GITHUB_SHA"
+          ref=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$repo:$GITHUB_SHA" |
+            awk -v prefix="$repo@sha256:" 'index($0,prefix)==1 {print; exit}')
+          test -n "$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+  deploy:
+    if: vars.LEC10_DEPLOY == 'true'
+    needs: publish
+    environment: production
+    runs-on: [self-hosted, linux, lec10-vm]
+    concurrency: {group: lec10-production, cancel-in-progress: false}
+    steps:
+      - name: Deploy over SSH inside the VMware network
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          SSH_KEY: ${{ secrets.LEC10_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.LEC10_KNOWN_HOSTS }}
+          VM_USER: ${{ vars.LEC10_USER }}
+        run: |
+          set -eu
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$work/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$work/hosts"
+          ssh -i "$work/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/hosts" \
+            "$VM_USER@127.0.0.1" "bash ~/INT3505E_1/lec/lec10/scripts/deploy.sh '$IMAGE'"

@@ -1,0 +1,11 @@
+groups:
+  - name: api-slo
+    rules:
+      - alert: ApiP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(flask_http_request_duration_seconds_bucket{job="flask-api"}[5m]))) > 0.3
+          and sum(increase(flask_http_request_duration_seconds_count{job="flask-api"}[5m])) >= 100
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 API vượt 300 ms liên tục 5 phút với đủ mẫu"

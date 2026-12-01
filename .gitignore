@@ -5,6 +5,8 @@ __pycache__/
 *.db
 
 .pytest_cache/
+.vscode/
+.venv/
 
 lec/lec08/lab08-starter/reports/before-lab4-*/
 lec/lec08/lab08-starter/reports/lab4-submission.zip

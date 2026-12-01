@@ -1,0 +1,36 @@
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="0.3"}'
+        values: '0+0x15'
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="1"}'
+        values: '0+60x15'
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="+Inf"}'
+        values: '0+60x15'
+      - series: 'flask_http_request_duration_seconds_count{job="flask-api"}'
+        values: '0+60x15'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ApiP95High
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: ApiP95High
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: "p95 API vượt 300 ms liên tục 5 phút với đủ mẫu"}
+  - interval: 1m
+    input_series:
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="0.3"}'
+        values: '0+0x15'
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="1"}'
+        values: '0+1x15'
+      - series: 'flask_http_request_duration_seconds_bucket{job="flask-api",le="+Inf"}'
+        values: '0+1x15'
+      - series: 'flask_http_request_duration_seconds_count{job="flask-api"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ApiP95High
+        exp_alerts: []

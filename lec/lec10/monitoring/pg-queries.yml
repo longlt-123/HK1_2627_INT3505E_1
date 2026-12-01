@@ -1,0 +1,6 @@
+lec10_db:
+  query: "SELECT count(*) FILTER (WHERE wait_event_type = 'Lock') AS lock_waiters FROM pg_stat_activity"
+  metrics:
+    - lock_waiters:
+        usage: GAUGE
+        description: PostgreSQL sessions waiting for a lock
