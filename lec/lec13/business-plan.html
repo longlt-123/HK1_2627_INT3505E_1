@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>UETShop Returns — Kế hoạch kinh doanh API | Lê Thành Long</title>
+<style>
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box }
+body { margin:0; color:#142f40; background:#e6edf1; font:11.1pt/1.47 "Segoe UI",Arial,sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+section { width:210mm; height:296.7mm; margin:0 auto; background:white; padding:14mm 17mm 12mm; position:relative; break-after:page }
+section:last-child { break-after:auto }
+header,footer { display:flex; justify-content:space-between; align-items:center; font-size:9pt; font-weight:600; letter-spacing:.35pt }
+header { border-bottom:1.5pt solid #153c50; padding-bottom:3mm; margin-bottom:7mm }
+header b { font-size:11pt; letter-spacing:0 }
+header span, .label { color:#006d61; text-transform:uppercase; font-weight:700; letter-spacing:1.2pt; font-size:8.8pt }
+footer { position:absolute; inset:auto 17mm 10mm; padding-top:2.5mm; border-top:1px solid #adc3c9; color:#48616c }
+h1,h2,h3,p { margin:0 }
+h1 { font: bold 26pt/1.14 Arial; letter-spacing:-.8pt; margin:2mm 0 4mm }
+h2 { font-size:14pt; margin:5mm 0 1.5mm; line-height:1.3 }
+p+p { margin-top:2mm }
+.lead { font-size:12.3pt; line-height:1.45; color:#385264; margin-bottom:4.5mm }
+strong, a { color:#00695c }
+a { text-decoration:underline; text-underline-offset:1.5pt }
+.panel { margin:5mm 0; padding:4mm 5mm; background:#e5f5ef; border-left:3pt solid #13816d }
+.dark { background:#133647; color:#fff; border:0; padding:5mm 6mm }
+.dark strong { color:#87edcd }
+table { width:100%; border-collapse:collapse; font-size:10.4pt; line-height:1.4; margin:3.5mm 0 }
+th,td { text-align:left; padding:2.6mm 3mm; border-bottom:1px solid #c8d7da; vertical-align:top }
+th { background:#eaf1f4; color:#26475b; font-size:9.6pt }
+td:first-child { font-weight:600; color:#00695c; white-space:nowrap }
+.note { color:#425c69; font-size:9.7pt }
+.ref { position:absolute; left:17mm; right:17mm; bottom:21mm; font-size:9.2pt; color:#415867; line-height:1.55 }
+.numbers { display:grid; grid-template-columns:repeat(3,1fr); gap:5mm; margin:5mm 0 6mm }
+.numbers div { border-top:2pt solid #11836b; padding-top:2mm; font-size:10.1pt }
+.numbers b { display:block; font:700 22pt Arial; color:#00695c; margin-bottom:2mm }
+.big { display:block; font-size:20pt; font-weight:700; line-height:1.35; margin-bottom:1mm }
+code { font-size:9.7pt; font-family:Consolas,monospace }
+.flow { display:flex; gap:3mm; align-items:center; margin:4mm 0 }
+.flow b { flex:1; font-size:10.6pt; padding:3mm 1.5mm; text-align:center; background:#e5f5ef; color:#005c52 }
+.risk { display:grid; grid-template-columns:34mm 1fr; gap:5mm; border-top:1px solid #bccfd5; padding:4mm 0 }
+.risk h3 { color:#00695c; font-size:12.6pt }
+.risk p { font-size:10.9pt }
+@media screen { section { margin:6mm auto; box-shadow:0 1mm 6mm #2342 } }
+</style>
+<body>
+<section>
+<header><b>UETShop / Returns</b><span>01 &nbsp; Vấn đề và khách hàng</span></header>
+<h1>UETShop Returns</h1>
+<p class="lead">Một API giúp cửa hàng thời trang tiếp nhận yêu cầu trả hàng từ nhiều kênh và biết phiếu nào còn chờ quyết định.</p>
+<div class="panel dark"><strong>Tình huống giả định</strong>
+<p>Khách muốn trả áo mã TS-M của đơn DH42. Khách gửi biểu mẫu rồi nhắn lại trên kênh chat. Nếu hai nhân viên cùng nhập bảng tính, quản lý phải dò lại cả hai dòng để biết ai đã duyệt. Với API, cả hai lần gửi cùng lý do đều dẫn về một mã phiếu.</p></div>
+<h2>Ai có nhu cầu và ai trả tiền?</h2>
+<p>Khách hàng đầu tiên là cửa hàng có website riêng và đội hỗ trợ dùng chung hộp thư. Nhân viên cần tra trạng thái ngay khi khách hỏi. Lập trình viên cần một giao diện chung để nối biểu mẫu với công cụ nội bộ. Chủ cửa hàng quyết định mua nếu giảm được thời gian đối soát mà vẫn theo dõi được các phiếu chậm.</p>
+<h2>Ba dấu hiệu cho thấy vấn đề đáng thử nghiệm</h2>
+<div class="numbers">
+<div><b>19,3%</b>doanh số trực tuyến tại Mỹ được NRF ước tính sẽ bị trả lại trong năm 2025 [1].</div>
+<div><b>54%</b>người mua toàn cầu trong khảo sát DHL từng trả hàng vì sai kích cỡ [2].</div>
+<div><b>54%</b>website trong đánh giá của Baymard gặp vấn đề đáng kể về khả năng sử dụng luồng trả hàng [3].</div>
+</div>
+<p class="note">Ba phép đo có mẫu số khác nhau. Số liệu quốc tế giúp chọn vấn đề để khảo sát, chưa xác định tần suất trả hàng hay mức sẵn sàng chi trả tại Việt Nam.</p>
+<h2>Thử nghiệm tại cửa hàng</h2>
+<p>Đo hai tuần dùng bảng tính rồi hai tuần dùng API ở 5 cửa hàng. Với mỗi đơn và SKU, đối chiếu thời điểm khách gửi yêu cầu với lần ra quyết định đầu tiên. Ghi riêng số phút nhân viên dùng để tra cứu và gộp phiếu. Chỉ mở rộng nếu ít nhất 3 cửa hàng giảm được 30% thời gian tra cứu trung vị và tỷ lệ tồn quá 24 giờ không tăng.</p>
+<div class="ref">[1] <a href="https://nrf.com/research/2025-retail-returns-landscape">NRF & Happy Returns, 2025 Retail Returns Landscape</a> &nbsp; [2] <a href="https://www.dhl.com/global-en/microsites/ec/ecommerce-insights/insights/e-commerce-logistics/2025-returns-trends.html">DHL, The Returns Landscape (2025)</a> &nbsp; [3] <a href="https://baymard.com/research-articles/order-returns-ecommerce-ux">Baymard, The ‘Order Returns’ Experience (2019)</a></div>
+<footer><span>Lê Thành Long &nbsp; · &nbsp; 24021552 &nbsp; · &nbsp; INT3505E_1</span><span>API as a Product &nbsp; / &nbsp; 01 &nbsp; / &nbsp; 05</span></footer>
+</section>
+<section>
+<header><b>UETShop / Returns</b><span>02 &nbsp; Mô hình kinh doanh</span></header>
+<h1>Thuê bao theo mức sử dụng</h1>
+<p class="lead">Cửa hàng có thể thử ở quy mô nhỏ. Khi số lượt đồng bộ tăng, phí thuê bao giúp đội vận hành dự trù ngân sách theo tháng.</p>
+<p>Chọn mô hình <b>tiered subscription</b>. Một phiếu có thể phát sinh nhiều lượt đọc từ website và hệ thống hỗ trợ. Tính phí theo hạn mức giúp gộp những lượt đọc đó vào ngân sách định kỳ. Thu phần vượt mức ở hai gói đầu để bù chi phí ghi sự kiện và tránh ngắt đồng bộ giữa tháng.</p>
+<table><tr><th>Gói</th><th>USD/tháng</th><th>Lượt đã bao gồm</th><th>USD/1.000 lượt vượt</th></tr>
+<tr><td>Free</td><td>0</td><td>10.000</td><td>0,50</td></tr>
+<tr><td>Pro</td><td>19</td><td>1.000.000</td><td>0,30</td></tr>
+<tr><td>Enterprise</td><td>99</td><td>Không giới hạn</td><td>Không phát sinh</td></tr></table>
+<p class="note">Giá đề xuất cho bản thử nghiệm, phiên bản 2026-08-31. Đếm GET, POST, PATCH thành công trên phiếu theo tháng UTC, bỏ qua lần ghi lặp. Giới hạn tốc độ vẫn áp dụng với cả ba gói.</p>
+<div class="panel"><b>Ví dụ chọn gói</b><p>Ở 48.000 lượt/tháng, phí Free là (48.000 − 10.000) × 0,50 / 1.000 = <strong>19 USD</strong>, bằng Pro. Với 100.000 lượt, Free tốn 45 USD và Pro tiết kiệm 26 USD. Enterprise bắt đầu rẻ hơn Pro khi vượt khoảng 1,267 triệu lượt.</p></div>
+<h2>Mức giá này có cạnh tranh?</h2>
+<p>AfterShip niêm yết gói Returns Essentials từ 59 USD/tháng cho 100 lượt trả hàng, có cả trang trả hàng và nhãn gửi [4]. UETShop phục vụ đội đã có giao diện riêng. Đơn vị tính khác nhau nên cần đo chi phí tích hợp của từng cửa hàng trước khi kết luận họ tiết kiệm được bao nhiêu.</p>
+<h2>Kiểm soát chi phí cho khách hàng</h2>
+<p>Hiện tại <code>/usage/&lt;cid&gt;</code> cho phép so sánh dự toán giữa các gói. Trước khi thu tiền, cần lưu gói đã đăng ký phía máy chủ, cảnh báo ở 80% hạn mức và yêu cầu khách đồng ý trước khi phát sinh phí vượt mức. Thử giá Pro với nhóm thường xuyên đồng bộ danh sách.</p>
+<div class="ref">[4] <a href="https://apps.shopify.com/aftership">AfterShip, bảng giá trên Shopify App Store</a></div>
+<footer><span>Lê Thành Long &nbsp; · &nbsp; 24021552 &nbsp; · &nbsp; INT3505E_1</span><span>API as a Product &nbsp; / &nbsp; 02 &nbsp; / &nbsp; 05</span></footer>
+</section>
+<section>
+<header><b>UETShop / Returns</b><span>03 &nbsp; Chi phí và doanh thu</span></header>
+<h1>Bao nhiêu cửa hàng đủ trả hạ tầng?</h1>
+<p class="lead">Với cấu hình thử nghiệm dưới đây, hai cửa hàng dùng Pro đủ trang trải ngân sách máy chủ, sao lưu và vận hành cơ bản trong một tháng.</p>
+<h2>Ngân sách cho một tháng thử nghiệm</h2>
+<table><tr><th>Hạng mục</th><th>Căn cứ</th><th>USD</th></tr>
+<tr><td>Máy chủ</td><td>DigitalOcean Basic, 1 vCPU, 2 GiB RAM, SSD 50 GiB [5]</td><td>12,00</td></tr>
+<tr><td>Sao lưu tuần</td><td>20% giá máy chủ theo gói Basic [6]</td><td>2,40</td></tr>
+<tr><td>Dự phòng</td><td>Giả định cho giám sát, tên miền và bản sao dữ liệu bổ sung</td><td>10,60</td></tr>
+<tr><td>Tổng</td><td>Một máy chạy Flask và SQLite</td><td><b>25,00</b></td></tr></table>
+<p>Giả định tháng 6 có 50 cửa hàng hoạt động, gồm 45 Free dùng 2.000 lượt và 5 Pro dùng 60.000 lượt mỗi tháng. Tổng cộng 390.000 lượt, bình quân 0,15 lượt/giây trong 30 ngày. Mức bình quân chưa cho biết SQLite có đáp ứng được giờ cao điểm hay không.</p>
+<div class="panel dark"><strong>Kịch bản cơ sở ở tháng 6</strong>
+<span class="big">95 USD − 25 USD = 70 USD</span>
+<p>5 × 19 USD tiền thuê bao, chưa tính phí vượt mức. Hạ tầng chiếm 26,3% doanh thu. Chi phí hạ tầng bình quân khoảng 0,064 USD/1.000 lượt.</p></div>
+<h2>Điểm hòa vốn thay đổi thế nào?</h2>
+<table><tr><th>Kịch bản</th><th>Thuê bao</th><th>Hạ tầng</th><th>Chênh lệch/tháng</th></tr>
+<tr><td>Chậm chuyển đổi</td><td>1 Pro</td><td>25 USD</td><td>−6 USD</td></tr>
+<tr><td>Đủ bù hạ tầng</td><td>2 Pro</td><td>25 USD</td><td>+13 USD</td></tr>
+<tr><td>Chi phí tăng gấp đôi</td><td>5 Pro</td><td>50 USD</td><td>+45 USD</td></tr></table>
+<p class="note">Số gói Pro tối thiểu bằng chi phí tháng chia 19 rồi làm tròn lên. Với 50 USD cần 3 gói. Phép tính chưa trừ công phát triển, hỗ trợ, thuế, phí thanh toán và chi phí tìm khách. Cần kiểm thử tải và đo dung lượng sự kiện thực tế trước khi nhận khách Enterprise.</p>
+<div class="ref">[5] <a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean, Basic Droplets</a> &nbsp; [6] <a href="https://docs.digitalocean.com/products/backups/details/pricing/">DigitalOcean, Backups Pricing</a></div>
+<footer><span>Lê Thành Long &nbsp; · &nbsp; 24021552 &nbsp; · &nbsp; INT3505E_1</span><span>API as a Product &nbsp; / &nbsp; 03 &nbsp; / &nbsp; 05</span></footer>
+</section>
+<section>
+<header><b>UETShop / Returns</b><span>04 &nbsp; Tiếp cận thị trường</span></header>
+<h1>Để lập trình viên tự tích hợp</h1>
+<p class="lead">Chọn Product-Led Growth (PLG). Lập trình viên có thể tự kiểm tra ba việc quan trọng nhất trước khi đề xuất mua cho cửa hàng.</p>
+<div class="flow"><b>1 · Tạo phiếu</b>→<b>2 · Gửi lại an toàn</b>→<b>3 · Tra quyết định</b></div>
+<p>Resend cho phép lập trình viên lấy khóa và xem ví dụ gửi email bằng SDK ngay trên trang sản phẩm [7]. Gói miễn phí gồm 3.000 email/tháng, gói Pro từ 20 USD cho 50.000 email [8]. UETShop áp dụng cách cho thử một thao tác hoàn chỉnh trước, sau đó hiển thị chi phí nâng cấp ngay khi truy vấn mức sử dụng.</p>
+<h2>Kế hoạch sáu tháng</h2>
+<table><tr><th>Giai đoạn</th><th>Việc làm và điều kiện để đi tiếp</th></tr>
+<tr><td>Tháng 1–2</td><td>Mời 5 cửa hàng qua nhóm phát triển website bán hàng. Ghép biểu mẫu với SDK, đo thời gian đối soát trước và sau theo tiêu chí trang 1.</td></tr>
+<tr><td>Tháng 3–4</td><td>Đưa ví dụ tích hợp lên kho mã và bổ sung cấp khóa tự phục vụ. Theo dõi bước đầu tiên bị lỗi. Nếu dưới 10 cửa hàng dùng hằng tháng, phỏng vấn nhóm đã cài SDK nhưng chưa tạo được phiếu.</td></tr>
+<tr><td>Tháng 5–6</td><td>Thử cảnh báo hạn mức với nhóm đồng bộ nhiều. Mời nâng cấp khi Pro có lợi hơn. Đặt mục tiêu 50 cửa hàng hoạt động, trong đó 5 cửa hàng trả phí Pro.</td></tr></table>
+<h2>Đo giá trị người dùng nhận được</h2>
+<div class="panel"><strong>North Star · 400 phiếu có quyết định trong 24 giờ</strong>
+<p>Tại tháng 6, kỳ vọng 50 cửa hàng × 10 phiếu đủ thời gian quan sát × 80% xử lý đúng hạn. Mỗi phiếu được tính một lần, dù nhân viên mở lại nhiều lần. Cả duyệt và từ chối đều giúp khách biết bước tiếp theo.</p></div>
+<p>Đếm các phiếu tạo từ 31 ngày trước đến trước mốc 24 giờ gần nhất, có quyết định trong 24 giờ kể từ lúc tạo. Chỉ số này có thể tăng khi nhiều cửa hàng đưa quy trình vào sử dụng hằng ngày. Đối chiếu với số cửa hàng trả phí để kiểm tra giả thuyết đó và rà soát mẫu phiếu bị từ chối để tránh chạy theo tốc độ.</p>
+<div class="ref">[7] <a href="https://resend.com/features/email-api">Resend, Email API</a> &nbsp; [8] <a href="https://resend.com/pricing/">Resend, Pricing</a></div>
+<footer><span>Lê Thành Long &nbsp; · &nbsp; 24021552 &nbsp; · &nbsp; INT3505E_1</span><span>API as a Product &nbsp; / &nbsp; 04 &nbsp; / &nbsp; 05</span></footer>
+</section>
+<section>
+<header><b>UETShop / Returns</b><span>05 &nbsp; Đo lường và rủi ro</span></header>
+<h1>Đo hiệu quả và kiểm soát rủi ro</h1>
+<p class="lead">Ba KPI giúp phân biệt tăng trưởng thực, khả năng thu tiền và chất lượng vận hành. Các mốc dưới đây là mục tiêu thử nghiệm.</p>
+<table><tr><th>Chỉ số</th><th>Cách tính</th><th>Tháng 2</th><th>Tháng 4</th><th>Tháng 6</th></tr>
+<tr><td>MAU</td><td>Số cửa hàng có ít nhất một lượt hợp lệ trên phiếu trong 30 ngày</td><td>≥ 5</td><td>≥ 10</td><td>≥ 50</td></tr>
+<tr><td>Tỷ lệ trả phí</td><td>Cửa hàng hoạt động có thuê bao trả phí / MAU</td><td>0%</td><td>≥ 5%</td><td>≥ 10%</td></tr>
+<tr><td>Tỷ lệ lỗi 5xx</td><td>Lượt trả 5xx / tổng lượt API được ghi trong 30 ngày</td><td>&lt; 1%</td><td>&lt; 0,5%</td><td>&lt; 0,1%</td></tr></table>
+<p class="note">Admin đọc MAU, số lỗi, tổng lượt và North Star từ SQLite. Tỷ lệ trả phí cần đối chiếu danh sách thuê bao hằng tháng. Khi mẫu số bằng 0, ghi nhận chưa đủ dữ liệu. MVP chưa thu tiền.</p>
+<h2>Ba rủi ro cần theo dõi</h2>
+<div class="risk"><h3>01<br>Kỹ thuật</h3><p><b>Ghi đồng thời khiến SQLite bị khóa.</b> Mỗi lượt đều ghi sự kiện. Nếu p99 ngày vượt 300 ms trong hai ngày, kiểm tra thời gian chờ ghi, thử tải theo giờ cao điểm rồi chuyển ghi sự kiện sang hàng đợi. Khi chạy nhiều tiến trình, dùng Redis để chia sẻ bộ đếm tốc độ.</p></div>
+<div class="risk"><h3>02<br>Thị trường</h3><p><b>Cửa hàng đã có công cụ trả hàng hoặc không cần Pro.</b> Nếu tháng 4 chưa có khách trả phí, so sánh tổng giờ tích hợp với số giờ tiết kiệm ở từng cửa hàng. Ưu tiên nhóm dùng nhiều kênh và điều chỉnh hạn mức trước khi tăng chi cho quảng bá.</p></div>
+<div class="risk"><h3>03<br>Tuân thủ</h3><p><b>Mã đơn có thể liên kết ngược tới người mua.</b> Chỉ nhận mã nội bộ và lý do định sẵn. Tách dữ liệu theo khóa cửa hàng. Trước khi nhận dữ liệu thật, rà soát nghĩa vụ bảo vệ dữ liệu, thống nhất thời hạn lưu, quy trình xóa và cách xử lý sự cố với từng đối tác.</p></div>
+<p class="note"><b>Phạm vi triển khai.</b> Vận dụng nội dung về tạo mẫu và chọn framework ở chương 9 [9], MVP dùng Flask để thử trọn luồng tiếp nhận và ra quyết định. Kiểm tra đơn gốc, vận chuyển và chuyển tiền hoàn nằm ngoài phạm vi bản thử nghiệm.</p>
+<div class="ref">[9] <a href="https://www.oreilly.com/library/view/building-an-api/9781837630448/">Bruno Pedro, Building an API Product, Packt (2024), chương 9, Development Techniques</a></div>
+<footer><span>Lê Thành Long &nbsp; · &nbsp; 24021552 &nbsp; · &nbsp; INT3505E_1</span><span>API as a Product &nbsp; / &nbsp; 05 &nbsp; / &nbsp; 05</span></footer>
+</section>
+</body>
+</html>
