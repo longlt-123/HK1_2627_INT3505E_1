@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uetshop-sdk"
+version = "1.0.0"
+description = "Python client for UETShop Returns API v1"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.32,<3"]
+readme = "README.md"
+
+[tool.setuptools]
+packages = ["uetshop_sdk"]
